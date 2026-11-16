@@ -1,11 +1,13 @@
 # 06 · n8n 자동화 상태 (DAY2 B11)
 
 > 기록일: 2026-11-07 (KST) · 11.08 계획 B11 + 10.17 Day5
+> **갱신: 2026-11-16** — 11.16.md P0-2로 워크플로를 `risks[]` 위험별 행 펼치기 구조로 교체했다. 최신 상세는 [`13_n8n_risks_expand.md`](13_n8n_risks_expand.md) 참고.
 
 ## 저장된 워크플로 파일
 
-### `n8n/AuditFlow - Expense Workflow.json` (5노드)
-`manualTrigger → Google Sheets(행 읽기) → HTTP Request → IF → Google Sheets(행 추가)`
+### `n8n/AuditFlow - Expense Workflow.json` (5노드, 2026-11-16 기준)
+`manualTrigger → Google Sheets(행 읽기) → HTTP Request → Code(Expand risks) → Google Sheets(행 추가)`
+> (이전 구조는 `… → IF(risk_type notEmpty) → …` 였으나, 복수 위험이 시트에서 대표 1개로 축약되는 문제가 있어 Code 노드로 교체했다.)
 
 ### `n8n/AuditFlow Error Handler.json` (2노드)
 `Error Trigger → Google Sheets(행 추가)` — 실패 시 시트에 기록
@@ -18,7 +20,8 @@
 | 필드 매핑 (Pydantic 8필드) | ✅ 정확 | employee/department/category/amount/date/vendor/reason/has_receipt 전부 매핑 |
 | amount 타입 | ✅ | `{{ $json.amount }}` 따옴표 없이 숫자 전송 → `int` OK (422 안 남) |
 | 비밀키/토큰 하드코딩 | ✅ 없음 | n8n 자격증명은 JSON 밖에 저장. Bearer/apiKey/token/webhook 미검출 |
-| IF 분기 | ✅ | `risk_type` notEmpty → 위험/정상 분기 |
+| 위험별 행 펼치기 | ✅ (2026-11-16) | Code 노드가 `risks[]`를 위험 1개=1행으로 전개. 위험 0개→0행 (IF 불필요하여 제거) |
+| Append 매핑 | ✅ (2026-11-16) | 설명 문자열 → `={{ $json.* }}` 실제 표현식으로 교체 |
 | Error 워크플로 | △ 설계 있음 | 실패→시트 기록. Retry On Fail 노드 옵션은 별도 확인 필요 |
 | 민감정보 | ⚠️ | Google Sheets `documentId` 2곳 포함 — 공개 저장소면 본인 시트 id 노출 여부 확인 |
 

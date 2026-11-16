@@ -67,37 +67,17 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 3
-          },
-          "conditions": [
-            {
-              "id": "4ce1fb6b-3619-4593-b1cd-3fc38df71e57",
-              "leftValue": "={{ $json.risk_type }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
+        "mode": "runOnceForAllItems",
+        "jsCode": "// risks[] 배열을 '위험 1개 = 결과 시트 1행'으로 펼친다.\n// 전제: 바로 앞 HTTP Request 노드가 /audit 응답(JSON)을 각 item.json으로 전달한다.\n//   응답에 들어있는 필드: id, employee, category, amount, risks[]\n//   (department/date/vendor는 /audit 응답에 없으므로 여기서는 사용하지 않는다)\n// 위험이 0개면 아무 item도 push하지 않아 결과 시트에 행이 생기지 않는다.\nconst output = [];\nfor (const item of $input.all()) {\n  const data = item.json;\n  const risks = Array.isArray(data.risks) ? data.risks : [];\n  for (let index = 0; index < risks.length; index++) {\n    const risk = risks[index];\n    output.push({\n      json: {\n        audit_id: data.id,\n        risk_index: index + 1,\n        risk_row_key: `${data.id}:${index + 1}`,\n        employee: data.employee,\n        category: data.category,\n        amount: data.amount,\n        risk_type: risk.risk_type ?? '',\n        risk_reason: risk.risk_reason ?? '',\n        policy_evidence: risk.policy_evidence ?? '',\n        draft_message: risk.draft_message ?? '',\n        draft_source: risk.draft_source ?? '',\n        review_status: 'unreviewed'\n      }\n    });\n  }\n}\nreturn output;"
       },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.3,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         672,
         0
       ],
-      "id": "bb177a50-72fe-4e48-af20-b242084b3c63",
-      "name": "If"
+      "id": "c1d2e3f4-5a6b-47c8-9d0e-1f2a3b4c5d6e",
+      "name": "Expand risks"
     },
     {
       "parameters": {
@@ -119,16 +99,48 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "employee": "HTTP Request의 employee",
-            "category": "HTTP Request의 category",
-            "amount": "HTTP Request의 amount",
-            "risk_type": "HTTP Request의 risk_type",
-            "risk_reason": "HTTP Request의 risk_reason",
-            "policy_evidence": "HTTP Request의 policy_evidence",
-            "draft_message": "HTTP Request의 draft_message"
+            "audit_id": "={{ $json.audit_id }}",
+            "risk_index": "={{ $json.risk_index }}",
+            "risk_row_key": "={{ $json.risk_row_key }}",
+            "employee": "={{ $json.employee }}",
+            "category": "={{ $json.category }}",
+            "amount": "={{ $json.amount }}",
+            "risk_type": "={{ $json.risk_type }}",
+            "risk_reason": "={{ $json.risk_reason }}",
+            "policy_evidence": "={{ $json.policy_evidence }}",
+            "draft_message": "={{ $json.draft_message }}",
+            "draft_source": "={{ $json.draft_source }}",
+            "review_status": "={{ $json.review_status }}"
           },
           "matchingColumns": [],
           "schema": [
+            {
+              "id": "audit_id",
+              "displayName": "audit_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_index",
+              "displayName": "risk_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "risk_row_key",
+              "displayName": "risk_row_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
             {
               "id": "employee",
               "displayName": "employee",
@@ -191,6 +203,24 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_source",
+              "displayName": "draft_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "review_status",
+              "displayName": "review_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
             }
           ],
           "attemptToConvertTypes": false,
@@ -202,7 +232,7 @@
       "typeVersion": 4.7,
       "position": [
         896,
-        -96
+        0
       ],
       "id": "f0f6505f-d72c-459a-8d57-84e4ac70fdeb",
       "name": "Append row in sheet",
@@ -242,14 +272,14 @@
       "main": [
         [
           {
-            "node": "If",
+            "node": "Expand risks",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If": {
+    "Expand risks": {
       "main": [
         [
           {
