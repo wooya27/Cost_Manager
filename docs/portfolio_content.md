@@ -37,7 +37,7 @@ POST /audit
 - **API:** FastAPI (Pydantic 입력 검증, `/audit`, `/audit/batch`, `/audit-results`, `/review`)
 - **데이터:** PostgreSQL (일반 컬럼 + `risks` JSONB), pgVector(규정 벡터 검색)
 - **RAG/LLM:** Gemini Embedding + LLM, Template Fallback
-- **워크플로:** LangGraph(State/Node/Conditional Edge) — **독립 구현**
+- **워크플로:** LangGraph(State/Node/Conditional Edge) — **`POST /audit`에 연결** (Graph 결과가 응답·DB에 반영)
 - **테스트·운영:** pytest + GitHub Actions, Docker/Compose, JSONL 로깅
 
 ---
@@ -50,8 +50,8 @@ POST /audit
 3. **실패 처리 매트릭스** — 근거없음→needs_review / LLM예외→template / DB실패→거짓성공 금지(500) / 422 (`04`)
 
 ### 측정 수치 (한계 표기 포함)
-- **비통합 테스트 13 PASS / 통합 3 PASS** (CI는 비통합 범위).
-- **독립 평가(규정 기준 수기 정답) 12건: Precision/Recall/F1 = 1.000** — *소표본·경계값 검증이며 실사용 전반 정확도는 아님.*
+- **비통합 테스트 25 PASS / 통합 3 (DB·API키 필요)** (CI는 비통합 범위).
+- **독립 평가(규정 기준 수기 정답) 25건: TP19·FP0·FN0, Precision/Recall/F1 = 1.000** — *소표본·가상규정·경계값 검증이며 실사용 전반 정확도는 아님.*
 - **RAG Hit@3** (13절): 당시 측정 기록. *검색 성공률 지표이며 평가 질의는 자동 생성 — 실사용 질의와 다름.*
 - ⚠️ **1,000건 테스트는 "회귀"** (기대값=코드 출력) — "정확도 100%"로 표현하지 않음.
 
@@ -61,9 +61,9 @@ POST /audit
 3. **Human Review + Fallback** — AI가 최종 결정하지 않음, 외부 실패에도 업무 중단 없음.
 
 ### 명확한 미완료 (정직)
-- LangGraph **API 실연결** 미완(독립 구현 상태).
-- Sheets→n8n→API E2E, **클라우드 배포** 미검증(설계/Runbook 보유).
-- 사용자 **인증/권한** 미구현. 실사용 정확도·ERP 연동 미검증.
+- **클라우드 배포:** Render에 배포되어 공개 URL 접속 가능(`cost-manager-9aye.onrender.com/docs`, 배포자 확인). Sheets→n8n→API→Sheets **전체 E2E**는 본인 n8n·구글 자격증명 필요라 세션 내 미재현.
+- LangGraph는 `POST /audit`에 연결됨. 단 위험별 **재시도/Fallback 분기 통일**은 미완(`risks[0]`만 처리).
+- 사용자 **인증/권한** 미구현(공개 데모는 합성 데이터만). 실사용 정확도·ERP 연동 미검증.
 
 ### 링크
 - GitHub: https://github.com/wooya27/Cost_Manager  (QR 삽입 자리)

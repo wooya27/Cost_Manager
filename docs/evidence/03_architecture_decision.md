@@ -1,8 +1,10 @@
 # 03 · LangGraph ↔ /audit 실연결 여부 결정 (DAY1 B03~B05)
 
 > 기록일: 2026-11-07 (KST) · 11.08 계획 B03~B05 + 10.17 Day4
+>
+> ⚠️ **당시 상태 주석 (2026-11-16 추가):** 아래 '결정 B(API 미연동)'는 **기록 당시(11-07) 상태**다. 이후 커밋 `399df09`에서 `POST /audit`가 `run_workflow()`로 **LangGraph를 실제 호출하도록 연결**되었다. 즉 현재 코드 기준으로 'API 미연동'은 더 이상 사실이 아니며, 이 문서는 당시 의사결정 기록으로만 남긴다.
 
-## 결정: **B = 기존 `/audit`(api/main.py)를 데모 기준으로 고정. LangGraph는 '독립 구현, API 미연동'.**
+## 결정 (2026-11-07 당시): **B = 기존 `/audit`(api/main.py)를 데모 기준으로 고정. LangGraph는 '독립 구현, API 미연동'.**
 
 ### 왜 B인가
 - `api/main.py`의 `POST /audit`는 이미 위험별 `processed_risks` 루프(규정검색→근거없음 needs_review / 있으면 LLM·실패 시 template)로 **완전 동작**하고 DB 저장·조회·검수까지 검증됨.

@@ -1,10 +1,11 @@
 # 09 · DAY 1 마감표 (B09)
 
 > 기록일: 2026-11-07 (KST)
+> ⚠️ **당시 상태:** 아래는 11-07 마감 기록. 이후 `POST /audit`가 LangGraph에 연결됨(커밋 `399df09`). 'API 미연동'은 당시 기준.
 
 | 항목 | 값 |
 |---|---|
-| 선택한 데모 경로 | **기존 `/audit` (api/main.py)** — LangGraph는 독립 구현/API 미연동 (결정 B, `03_...`) |
+| 선택한 데모 경로 | **기존 `/audit` (api/main.py)** — (당시) LangGraph는 독립 구현/API 미연동 (결정 B, `03_...`). ※ 현재는 `/audit`가 LangGraph 연결됨 |
 | 기준 커밋(작업 전) | `281adbd 작업 보강전` (브랜치 `work_v2/end_to_end`) |
 | 로컬 테스트 | `pytest -m "not integration"` → **13 passed, 3 deselected** |
 | 통합 테스트(별도) | `pytest -m integration` → **3 passed** (실시간 DB) |

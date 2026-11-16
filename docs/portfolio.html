@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuditFlow AI 포트폴리오</title>
+<style>
+  :root{
+    --ink:#1b2430; --sub:#5b6676; --line:#d7dde6;
+    --brand:#1f5fbf; --brandbg:#eaf1fb; --ok:#1f8a4c; --okbg:#e7f5ec;
+    --warn:#9a6b00; --warnbg:#fdf3df; --code:#eef1f5;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Malgun Gothic","맑은 고딕",-apple-system,system-ui,sans-serif;
+    color:var(--ink); background:#f3f5f8; line-height:1.5;
+    font-size:10.3px;
+  }
+  /* 화면에서 볼 때 페이지처럼 보이게 */
+  .page{
+    width:210mm; min-height:297mm; background:#fff; margin:10px auto;
+    padding:13mm 14mm; box-shadow:0 2px 14px rgba(0,0,0,.12);
+    position:relative;
+  }
+  h1{font-size:19px; margin:0 0 2px; letter-spacing:-.3px;}
+  .tagline{color:var(--sub); font-size:11px; margin:0 0 10px;}
+  h2{
+    font-size:12.5px; margin:14px 0 6px; padding-bottom:3px;
+    border-bottom:2px solid var(--brand); color:var(--brand);
+    display:flex; align-items:center; gap:6px;
+  }
+  h2 .n{background:var(--brand); color:#fff; border-radius:4px; font-size:10px; padding:1px 6px;}
+  ul{margin:4px 0; padding-left:16px;}
+  li{margin:2px 0;}
+  .bar{
+    display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px;
+  }
+  .chip{
+    background:var(--brandbg); color:var(--brand); border:1px solid #cfe0f7;
+    border-radius:20px; padding:3px 10px; font-size:9.6px; font-weight:600;
+  }
+  .chip.ok{background:var(--okbg); color:var(--ok); border-color:#bfe6cd;}
+  .chip.live{background:var(--ok); color:#fff; border-color:var(--ok);}
+  .flow{
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+    background:var(--code); border:1px solid var(--line); border-radius:7px;
+    padding:8px 10px; font-size:9.5px; margin:5px 0;
+  }
+  .flow b{background:#fff; border:1px solid var(--line); border-radius:5px; padding:3px 7px; font-weight:600;}
+  .flow .arw{color:var(--brand); font-weight:700;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .card{border:1px solid var(--line); border-radius:7px; padding:8px 10px;}
+  .card h3{margin:0 0 4px; font-size:10.6px; color:var(--brand);}
+  .cap{
+    border:1.5px dashed #9bb4d6; border-radius:7px; background:#f7faff;
+    min-height:52mm; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    color:#7d93b4; overflow:hidden; position:relative;
+  }
+  .cap img{width:100%; height:100%; object-fit:contain; display:block;}
+  .cap .ph{padding:10px;}
+  .cap .ph b{display:block; color:var(--brand); font-size:11px; margin-bottom:3px;}
+  .cap.small{min-height:40mm;}
+  .figcap{font-size:8.8px; color:var(--sub); margin:3px 0 0; text-align:center;}
+  .ev{counter-reset:ev; list-style:none; padding:0; margin:4px 0;}
+  .ev li{position:relative; padding:4px 0 4px 24px; border-bottom:1px dotted var(--line);}
+  .ev li:before{
+    counter-increment:ev; content:counter(ev);
+    position:absolute; left:0; top:4px; background:var(--ok); color:#fff;
+    width:16px; height:16px; border-radius:50%; font-size:9px; font-weight:700;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .note{background:var(--warnbg); border-left:3px solid var(--warn); padding:5px 9px; font-size:9.3px; border-radius:0 5px 5px 0; margin:5px 0;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  code{background:var(--code); padding:1px 4px; border-radius:3px; font-size:9.3px;}
+  .foot{position:absolute; bottom:7mm; left:14mm; right:14mm; display:flex; justify-content:space-between; font-size:8.6px; color:var(--sub); border-top:1px solid var(--line); padding-top:4px;}
+  .muted{color:var(--sub);}
+  @media print{
+    body{background:#fff; font-size:10px;}
+    .page{margin:0; box-shadow:none; width:auto; min-height:auto; padding:11mm 13mm;}
+    .page+.page{page-break-before:always;}
+  }
+  @page{size:A4; margin:0;}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <h1>AuditFlow AI</h1>
+  <p class="tagline">규정 근거 기반 비용정산 1차 검수 자동화 — 최종 승인은 사람이(Human-in-the-loop)</p>
+
+  <div class="bar">
+    <span class="chip live">● LIVE 배포</span>
+    <span class="chip">FastAPI</span>
+    <span class="chip">PostgreSQL · pgVector</span>
+    <span class="chip">Gemini LLM·Embedding</span>
+    <span class="chip">LangGraph</span>
+    <span class="chip">n8n</span>
+    <span class="chip">Docker · GitHub Actions</span>
+  </div>
+
+  <h2><span class="n">1</span> 업무 문제</h2>
+  <ul>
+    <li>비용정산 검수는 영수증 누락·한도 초과·중복 신청을 <b>매 건 사람이 확인</b>해야 한다.</li>
+    <li>문제를 찾은 뒤엔 <b>관련 규정을 직접 검색</b>하고 <b>보완 요청 문구를 반복 작성</b>한다.</li>
+    <li>건수가 늘수록 검수 시간이 선형으로 증가하고, 정상 건과 위험 건이 구분되지 않는다.</li>
+  </ul>
+
+  <h2><span class="n">2</span> 처리 흐름 <span class="muted" style="font-size:9px;font-weight:400;">(현재 동작하는 경로)</span></h2>
+  <div class="flow">
+    <b>POST /audit</b><span class="arw">→</span>
+    <b>규칙 기반 위험탐지 risks[]</b><span class="arw">→</span>
+    <b>pgVector 규정검색</b><span class="arw">→</span>
+    <b>LLM / Template 초안</b><span class="arw">→</span>
+    <b>PostgreSQL 저장</b><span class="arw">→</span>
+    <b>PATCH 검수(사람)</b>
+  </div>
+  <div class="flow" style="background:var(--okbg);border-color:#bfe6cd;">
+    <span style="font-weight:700;color:var(--ok);">자동화(n8n)</span><span class="arw">▶</span>
+    <b>Google Sheets</b><span class="arw">→</span><b>n8n</b><span class="arw">→</span>
+    <b>API 검수</b><span class="arw">→</span><b>Google Sheets 결과 기록</b>
+    <span class="muted">E2E 실행 검증 ✅</span>
+  </div>
+
+  <h2><span class="n">3</span> 핵심 화면 — 복수 위험 분리 + 규정 근거 + 초안</h2>
+  <div class="grid2">
+    <div>
+      <div class="cap">
+        <img src="captures/01_request.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="ph" style="display:none;"><b>캡처 ① 요청 입력</b>POST /audit · 식대 35,000 · 영수증 N<br><span style="font-size:8.6px">captures/01_request.png</span></div>
+      </div>
+      <p class="figcap">① 합성 비용 1건 입력</p>
+    </div>
+    <div>
+      <div class="cap">
+        <img src="captures/02_response.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="ph" style="display:none;"><b>캡처 ② 위험 2개 응답</b>식대한도 초과 + 영수증누락<br>각 규정 근거 + LLM 초안<br><span style="font-size:8.6px">captures/02_response.png</span></div>
+      </div>
+      <p class="figcap">② 위험 2개가 개별 항목으로 분리 + 위험별 근거/초안</p>
+    </div>
+  </div>
+  <div class="note">
+    <b>왜 이 설계인가?</b> ① 위험 판정은 <b>규칙(결정론적)</b> → 같은 입력에 같은 결과, 재현·설명 가능.
+    ② LLM은 <b>문장 생성에만</b> → 근거 없으면 호출 안 해 환각(없는 규정 인용) 방지.
+    ③ 여러 위험을 뭉치지 않고 <code>risks[]</code>로 분리 → 위험별 근거·상태를 따로 관리.
+  </div>
+
+  <h2><span class="n">4</span> 기술 스택 (역할별)</h2>
+  <div class="grid2" style="gap:6px;">
+    <div class="card"><h3>API</h3>FastAPI · Pydantic 입력검증 · <code>/audit</code> <code>/audit/batch</code> <code>/audit-results</code> <code>/review</code></div>
+    <div class="card"><h3>데이터</h3>PostgreSQL(일반컬럼 + <code>risks</code> JSONB) · pgVector 규정 벡터검색</div>
+    <div class="card"><h3>RAG · LLM</h3>Gemini Embedding + LLM · Template Fallback</div>
+    <div class="card"><h3>워크플로 · 운영</h3>LangGraph(State/Node/Edge, 독립구현) · n8n · pytest · GitHub Actions · Docker</div>
+  </div>
+
+  <div class="foot">
+    <span>AuditFlow AI — 비용정산 검수 자동화</span>
+    <span>github.com/wooya27/Cost_Manager · 1/2</span>
+  </div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <h2><span class="n">5</span> 직접 구현한 증거 <span class="muted" style="font-size:9px;font-weight:400;">(실행/테스트로 확인된 것만)</span></h2>
+  <ol class="ev">
+    <li><b>복수 위험 분리 + 위험별 근거/초안</b> — 한 건에 위험 2개 이상을 개별 기록 (<code>02_api_contract</code>)</li>
+    <li><b>Human-in-the-loop E2E</b> — POST→GET→PATCH 통합 테스트 3개 실DB PASS (<code>04</code>,<code>09</code>)</li>
+    <li><b>실패 처리 매트릭스</b> — 근거없음→needs_review / LLM예외→template / DB실패→거짓성공 금지(500) / 422</li>
+    <li><b>n8n 업무 자동화 E2E</b> — Sheets→n8n→API→Sheets 전 노드 실행 성공 (<code>06</code>, 2026-11-08)</li>
+    <li><b>클라우드 배포</b> — Render 공개 URL로 엔드포인트 5개 응답 확인 (<code>07</code>)</li>
+  </ol>
+
+  <h2><span class="n">6</span> 측정 수치 <span class="muted" style="font-size:9px;font-weight:400;">(한계 함께 표기)</span></h2>
+  <ul>
+    <li><b>비통합 테스트 13 PASS / 통합 3 PASS</b> (CI는 비통합 범위).</li>
+    <li><b>독립 평가 25건: Precision / Recall / F1 = 1.000</b> <span class="muted">— 소표본·경계값 검증이며 실사용 전반 정확도는 아님.</span></li>
+    <li><b>RAG Hit@3</b> <span class="muted">— 검색 성공률 지표, 평가 질의는 자동 생성(실사용 질의와 다름).</span></li>
+  </ul>
+  <div class="note"><b>⚠️ 정직 표기:</b> 1,000건 테스트는 기대값=코드 출력인 <b>회귀 테스트</b>라 "안 깨졌다"는 뜻 — "정확도 100%"로 표현하지 않음.</div>
+
+  <h2><span class="n">7</span> 실행 증거 화면</h2>
+  <div class="grid2">
+    <div>
+      <div class="cap small">
+        <img src="captures/04_approved.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="ph" style="display:none;"><b>캡처 ③④ 검수 처리</b>PATCH → review_status: approved<br><span style="font-size:8.6px">captures/04_approved.png</span></div>
+      </div>
+      <p class="figcap">③④ 저장된 id → 사람이 검토 상태 변경(approved)</p>
+    </div>
+    <div>
+      <div class="cap small">
+        <img src="captures/05_n8n.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+        <div class="ph" style="display:none;"><b>캡처 ⑤ n8n 자동화</b>전 노드 초록 실행<br><span style="font-size:8.6px">captures/05_n8n.png</span></div>
+      </div>
+      <p class="figcap">⑤ n8n Sheets→API→Sheets 전 노드 성공</p>
+    </div>
+  </div>
+
+  <h2><span class="n">8</span> 기술 의사결정 &amp; 명확한 미완료</h2>
+  <div class="two">
+    <div>
+      <div class="card"><h3>의사결정</h3>
+        <ul style="padding-left:14px;margin:2px 0;">
+          <li><b>규칙 기반 위험 판정</b> — 재현성·설명가능성(금액/영수증은 임계값).</li>
+          <li><b>RAG 근거 제시</b> — "왜 위험인가"를 규정으로 확인.</li>
+          <li><b>Human Review + Fallback</b> — AI가 최종 결정 X, 외부 실패에도 업무 중단 X.</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h3>명확한 미완료 (정직)</h3>
+        <ul style="padding-left:14px;margin:2px 0;">
+          <li>LangGraph는 <b><code>POST /audit</code>에 연결</b>됨. 위험별 재시도/Fallback 분기 통일은 미완(<code>risks[0]</code>만 처리).</li>
+          <li>사용자 <b>인증/권한</b> 미구현(공개 데모는 합성 데이터만).</li>
+          <li>Sheets→n8n→API→Sheets 전체 E2E는 본인 자격증명 필요라 미재현. 실사용 전반 정확도·ERP 연동 미검증.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="n">9</span> 링크</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>데모 · 저장소</h3>
+      <div>🌐 배포 데모: <code>cost-manager-9aye.onrender.com/docs</code> <span class="muted">(첫 접속 30~60초 기동)</span></div>
+      <div>💻 GitHub: <code>github.com/wooya27/Cost_Manager</code></div>
+      <div>▶ 실행: README 10절 / Swagger <code>/docs</code></div>
+    </div>
+    <div class="cap small" style="min-height:28mm;">
+      <div class="ph" style="display:block;"><b>QR 코드 자리</b>GitHub 또는 배포 URL<br><span style="font-size:8.6px">본인이 삽입</span></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>작성: wooya · 2026-11</span>
+    <span>github.com/wooya27/Cost_Manager · 2/2</span>
+  </div>
+</section>
+
+</body>
+</html>

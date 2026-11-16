@@ -2,9 +2,9 @@
 
 > **문제:** 비용정산 검수에서 영수증·한도·중복 확인 → 규정 검색 → 보완요청 작성이 매 건 반복된다.
 > **처리:** `POST /audit → 규칙 기반 위험탐지(risks[]) → pgVector 규정검색 → LLM/Template 초안 → PostgreSQL 저장 → PATCH 검수(Human-in-the-loop)`
-> **기술:** FastAPI · PostgreSQL/pgVector · Gemini(LLM·Embedding) · LangGraph(독립 구현) · pytest/GitHub Actions · Docker
+> **기술:** FastAPI · PostgreSQL/pgVector · Gemini(LLM·Embedding) · LangGraph(`POST /audit`에 연결) · pytest/GitHub Actions · Docker
 > **데모:** Swagger `/docs` (로컬 `http://localhost:8000/docs`) · 배포 URL은 배포 후 기재
-> **검증 상태:** 비통합 테스트 13 / 통합 3 PASS · 독립 평가 12건 P/R/F1=1.000(소표본) · RAG Hit@3는 검색지표(자동생성 질의)
+> **검증 상태:** 비통합 테스트 25 / 통합 3 (통합은 DB·API키 필요) · 독립 평가 25건 TP19·FP0·FN0·F1=1.000(소표본·가상규정) · RAG Hit@3는 검색지표(자동생성 질의)
 
 ## 1. 프로젝트 소개
 
@@ -375,7 +375,7 @@ draft_message 추가
 review_status 추가
 ```
 
-**현재 상태(정직 표기):** `src/agent_workflow.py`에 **LangGraph 기반 State / Node / Conditional Edge 구조가 실제로 구현**되어 있습니다(audit → retrieve → generate → retry/fallback → review → save, 위험별 `processed_risks[]` 처리, Mock 테스트 통과). 다만 사용자가 호출하는 `POST /audit`는 아직 이 Graph를 호출하지 않고 **API 내부의 동등한 루프**로 동작합니다. 즉 **LangGraph는 독립 구현 상태이며 API 실연결은 다음 단계**입니다. "모듈에 Graph 코드가 있다"는 것과 "API가 Graph를 실행한다"는 것을 구분해 표기합니다.
+**현재 상태(정직 표기, 2026-11-16 기준):** `src/agent_workflow.py`에 **LangGraph 기반 State / Node / Conditional Edge 구조가 구현**되어 있고(audit → retrieve → generate → retry/fallback → review → save, 위험별 `processed_risks[]` 처리), **`POST /audit`가 `run_workflow()`로 이 Graph를 실제 호출**합니다(`api/main.py`). Graph가 반환한 `processed_risks[]`가 API 응답의 `risks[]`와 PostgreSQL JSONB 저장에 그대로 반영됩니다. (※ 과거 README의 'API 미연결/독립 구현' 설명은 커밋 `399df09`에서 연결되어 더 이상 유효하지 않습니다.)
 
 ---
 
@@ -657,11 +657,11 @@ python -m src.rag_evaluator_v2
 ## 11. 현재 한계
 
 - 위험 탐지는 현재 업무 규칙 기반으로 동작합니다. (규정 임계값 기반·결정론적)
-- **정확도 vs 회귀 구분:** 1,000건 테스트(`test_regression_1000.py`)는 기대값을 **코드 출력에서 생성**한 **회귀 테스트**이므로 "코드가 안 깨졌다"는 의미이며 **정확도가 아닙니다.** 규정 기준 **정확도**는 사람이 정답을 매긴 **독립 평가셋 12건**(`tests/data/independent_*.csv`)에서 측정했고 이 소표본에서 Precision/Recall/F1 = 1.000입니다(실사용 전반 정확도는 아님).
+- **정확도 vs 회귀 구분:** 1,000건 테스트(`test_regression_1000.py`)는 기대값을 **코드 출력에서 생성**한 **회귀 테스트**이므로 "코드가 안 깨졌다"는 의미이며 **정확도가 아닙니다.** 규정 기준 **정확도**는 사람이 정답을 매긴 **독립 평가셋 25건**(`tests/data/independent_*.csv`, `expense_id × risk_type` 단위 TP19·FP0·FN0)에서 측정했고 이 소표본에서 Precision/Recall/F1 = 1.000입니다(가상 규정·소표본이라 실사용 전반 정확도는 아님).
 - **RAG Hit@3는 "검색 성공률" 지표**이며, 평가 질의 1,037개는 **자동 생성** 데이터입니다(실사용 질의와 다름). 아래 13절 수치는 당시 측정 기록이며, 수치 인용 시 **검색지표·자동생성 질의**라는 한계를 함께 표기합니다.
 - 현재 RAG 지식베이스는 포트폴리오용으로 구성한 61개의 가상 비용 규정을 사용합니다.
 - **단건 `/audit` ≠ `/audit/batch`:** 단건은 RAG·LLM·DB 저장까지 수행하고, `/audit/batch`는 여러 행이 필요한 규칙(중복/평균 이상치) **탐지만** 수행하며 RAG·LLM·DB 저장은 하지 않습니다. "batch가 N건 탐지"를 "N건 RAG+LLM 처리"로 표기하지 않습니다.
-- **LangGraph는 독립 구현 상태**이며 `POST /audit`에는 아직 실연결하지 않았습니다(6절 참조).
+- **LangGraph는 `POST /audit`에 연결되어 있습니다**(6절 참조). 다만 위험별 재시도/Fallback 분기 통일은 아직 개선 대상입니다(`retry_node`/`fallback_node`가 `risks[0]`만 처리).
 - Vector Search에는 Reranking, Keyword+Vector Hybrid Search를 아직 적용하지 않았습니다.
 - Langfuse 기반 Observability는 아직 적용하지 않았습니다(현재 JSONL 로깅).
 - 사용자 인증 및 사용자별 권한/검수 이력 관리 기능은 아직 구현하지 않았습니다.
@@ -673,13 +673,14 @@ python -m src.rag_evaluator_v2
 ## 12. 향후 확장
 
 **이미 적용된 것** (완료)
-- LangGraph State / Node / Conditional Edge Workflow **독립 구현**(API 실연결은 예정)
+- LangGraph State / Node / Conditional Edge Workflow 구현 + **`POST /audit`에 연결**(응답 계약 유지)
 - LLM 성공/실패 분기, Template Fallback, 근거 없음 → needs_review
+- LLM 초안 평문화(마크다운 `**`·제목·목록 제거, 2026-11-16)
 - pytest 기반 자동 테스트 + GitHub Actions CI
-- 회귀 테스트(1,000건)와 독립 평가(수기 정답) 분리
+- 회귀 테스트(1,000건)와 독립 평가(수기 정답 25건) 분리
 
 **다음 단계** (예정)
-- LangGraph를 `POST /audit`에 실연결(응답 계약 유지)
+- LangGraph 위험별 재시도/Fallback 분기 통일(현재 `risks[0]`만 처리)
 - LLM Timeout/Retry 세분화, Langfuse 기반 Observability
 - RAG 실패 사례 분석, Reranking, Keyword + Vector Hybrid Search 비교
 - Sheets→n8n→API→Sheets/Slack E2E 및 클라우드 배포 검증
@@ -819,7 +820,7 @@ PostgreSQL 저장
 검색 성능 평가
 ```
 
-현재까지 FastAPI, PostgreSQL, pgVector, Gemini API를 실제 업무 흐름 안에서 연결했으며, 다음 단계에서는 LangGraph를 이용해 Workflow의 상태와 조건 분기, 실패 및 복구 경로를 명시적으로 관리하는 구조로 확장할 예정입니다.
+현재까지 FastAPI, PostgreSQL, pgVector, Gemini API를 실제 업무 흐름 안에서 연결했고, LangGraph로 Workflow의 상태·조건 분기·실패 및 복구 경로를 명시적으로 관리하는 구조를 `POST /audit`에 연결했습니다. 다음 단계에서는 위험별 재시도/Fallback 분기 통일과 Observability를 보강할 예정입니다.
 
 ## 실행 방법
 
