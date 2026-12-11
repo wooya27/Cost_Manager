@@ -30,7 +30,14 @@ python -m pytest -m integration -v          # DB 켜진 상태에서 3 passed
 - ✅ `docker-compose.yml`에 비밀번호 하드코딩 없음(모두 `${...}` 변수).
 - ✅ `__pycache__/` 무시.
 
-## C. 클라우드 배포 (본인이 해야 하는 단계 — 계정 필요)
+## ✅ C-0. 클라우드 배포 검증 완료 (2026-11-08)
+- **공개 URL**: https://cost-manager-9aye.onrender.com (Render 배포)
+- **확인**: `GET /openapi.json` 응답 정상 → 로컬과 동일한 엔드포인트 5개(`/`, `/audit`, `/audit/batch`, `/audit-results`, `PATCH /audit-results/{id}/review`) 노출.
+- `GET /docs` Swagger UI 외부 접속 확인(브라우저).
+- ⚠️ **cold start**: Render 무료 플랜은 미사용 시 슬립 → 첫 요청에 30~60초(503 Retry-After 후 기동). 고장 아님. 데모 전 미리 1회 호출해 깨워둘 것.
+- 남은 확인(선택): 배포 서버에서 `POST /audit` 실행 시 DB·RAG·LLM 환경변수(`DATABASE_URL`/`GEMINI_API_KEY`)까지 정상 동작하는지 1회 실측.
+
+## C. 클라우드 배포 절차 (참고 — 재배포/신규 환경용)
 
 ```text
 1) 관리형 PostgreSQL 생성 (Neon 또는 Supabase 중 1개) → DATABASE_URL 확보
@@ -60,4 +67,4 @@ echo "logs/" >> .gitignore
 > 환경변수로 Secret을 주입하면 된다. 비밀값은 .env로 분리돼 git에 올라가지 않는다.
 > 다만 런타임 로그가 추적되고 있어 공개 전 제거가 필요하다."
 
-## 상태: 부분 완료 (로컬 재현·시크릿 분리 확인 / 클라우드 배포는 본인 계정 필요)
+## 상태: ✅ 완료 (로컬 재현·시크릿 분리 + 클라우드 배포 공개 URL 검증 2026-11-08)
