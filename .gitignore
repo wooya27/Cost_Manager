@@ -27,3 +27,26 @@ logs/
 
 # 개인 학습 메모 (저장소에 안 올림)
 what.txt
+
+# 로컬 학습 기록, 코칭 설정 및 면접 준비 자료
+/.claude/agents/AX 코치 프롬프트.md
+/.claude/commands/save-qa.md
+/.claude/plans/10.17 계획 v5일분할.md
+/.claude/plans/10.17 계획원본.md
+/.claude/plans/11.16.md
+/.claude/plans/상세계획.md
+/.claude/sjy_st.md
+/.claude/skills/daily-plan/
+/.claude/skills/daily-recap/
+/.claude/skills/pre-study/
+/1008_upgr.md
+/CLAUDE.md
+/LEARNED.md
+/docs/evidence/08_interview_weakness.md
+/docs/evidence/TODO_내가할일.md
+/docs/interview_prep.md
+/docs/qa/2026-10-04.md
+/make.md
+/study/
+/todayplan.md
+/따라잡기_9-14.md
